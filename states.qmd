@@ -41,14 +41,21 @@ map_widget <- plot_geo(lifesaving, locationmode = "USA-states") |>
     colorbar = list(title = "Pets to Save<br>(No-Kill Gap)")
   ) |>
   layout(
-    title = "2025 Additional Pets Needed to Reach No-Kill by State",
+    title = list(
+      text = "2025 Additional Pets Needed to Reach No-Kill by State",
+      font = list(color = "#1f4e78")
+    ),
+    font = list(color = "#3b281c"),
+    paper_bgcolor = "rgba(0,0,0,0)",
     geo = list(
       scope = "usa",
       projection = list(type = "albers usa"),
+      bgcolor = "rgba(0,0,0,0)",
       showlakes = TRUE,
-      lakecolor = toRGB("white")
+      lakecolor = "#e8f0e4"
     )
-  )
+  ) |>
+  config(displayModeBar = FALSE)
 
 # When a state is clicked, match its 2-letter code and fill the #state-details box
 onRender(

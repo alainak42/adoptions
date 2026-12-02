@@ -1,0 +1,103 @@
+---
+title: "Adoption & Return Trends (2013–2026)"
+---
+
+Combining the historical [2013–2025 Austin Animal Center Outcomes](https://data.austintexas.gov/Health-and-Community-Services/Austin-Animal-Center-Outcomes-10-01-2013-to-05-05-/9t4d-g238/about_data) dataset with the current 2025–2026 dataset gives us over 194,000 shelter outcomes across 13 years.
+
+*(Note: Full-year charts start in 2014 because 2013 only includes October–December; 2026 includes data through early December 2026.)*
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+library(tidyverse)
+library(plotly)
+
+# Standardize both CSVs into one tidy table (handing off cleanly on 2025-05-05)
+old_outcomes <- read_csv("data/austin-outcomes-2013-2025.csv", show_col_types = FALSE) |>
+  transmute(
+    date = as.Date(DateTime),
+    year = year(date),
+    animal_group = case_when(
+      `Animal Type` == "Dog" ~ "Dog",
+      `Animal Type` == "Cat" ~ "Cat",
+      TRUE ~ "Other"
+    ),
+    outcome_group = case_when(
+      `Outcome Type` == "Adoption" ~ "Adopted",
+      `Outcome Type` == "Return to Owner" ~ "Returned to Owner",
+      `Outcome Type` == "Transfer" ~ "Transfer",
+      `Outcome Type` == "Euthanasia" ~ "Euthanasia",
+      TRUE ~ "Other"
+    )
+  ) |>
+  filter(date < as.Date("2025-05-05"))
+
+new_outcomes <- read_csv("data/austin-outcomes.csv", show_col_types = FALSE) |>
+  transmute(
+    date = as.Date(mdy_hms(`Outcome Date`)),
+    year = year(date),
+    animal_group = case_when(
+      Type %in% c("Dog", "Puppy") ~ "Dog",
+      Type %in% c("Cat", "Kitten") ~ "Cat",
+      TRUE ~ "Other"
+    ),
+    outcome_group = case_when(
+      str_starts(`Outcome Status`, "Adopted") ~ "Adopted",
+      `Outcome Status` %in% c("Reclaimed", "Redemption (Offsite)", "Returned To Owner") ~ "Returned to Owner",
+      `Outcome Status` == "Transfer Out" ~ "Transfer",
+      `Outcome Status` %in% c("Euthanized", "Euthanasia - RTO") ~ "Euthanasia",
+      TRUE ~ "Other"
+    )
+  ) |>
+  filter(date >= as.Date("2025-05-05"))
+
+all_outcomes <- bind_rows(old_outcomes, new_outcomes) |>
+  filter(year >= 2014)
+
+# Shared helper for yearly interactive line charts
+plot_yearly_trend <- function(df, group_col, chart_title) {
+  p <- ggplot(df, aes(
+    x = year,
+    y = n,
+    color = .data[[group_col]],
+    group = .data[[group_col]],
+    text = paste0(.data[[group_col]], " (", year, "): ", scales::comma(n))
+  )) +
+    geom_line(linewidth = 1) +
+    geom_point(size = 2) +
+    scale_x_continuous(breaks = seq(2014, 2026, by = 2)) +
+    scale_y_continuous(labels = scales::comma) +
+    labs(title = chart_title, x = "Year", y = "Number of Animals", color = NULL) +
+    theme_minimal()
+
+  ggplotly(p, tooltip = "text")
+}
+```
+
+## Adoptions vs. Returns to Owner by Year
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+all_outcomes |>
+  filter(outcome_group %in% c("Adopted", "Returned to Owner")) |>
+  count(year, outcome_group) |>
+  plot_yearly_trend("outcome_group", "Annual Adoptions vs. Returns to Owner (2014–2026)")
+```
+
+## Adoptions by Animal Type Over Time
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+all_outcomes |>
+  filter(outcome_group == "Adopted") |>
+  count(year, animal_group) |>
+  plot_yearly_trend("animal_group", "Annual Adoptions: Dogs, Cats & Other Pets (2014–2026)")
+```

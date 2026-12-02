@@ -1,5 +1,80 @@
 ---
 title: "Pet Adoptions"
+subtitle: "Exploring U.S. shelter lifesaving progress and Austin adoption trends"
+toc: false
 ---
 
-Welcome to our project exploring pet adoptions.
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+library(tidyverse)
+
+# Load both datasets to compute live headline numbers for the home page
+states <- read_csv("data/shelter-lifesaving-by-state-2025.csv", show_col_types = FALSE)
+austin <- read_csv("data/austin-outcomes.csv", show_col_types = FALSE)
+
+n_nokill <- sum(states$`No-Kill Statewide in 2025` == "yes", na.rm = TRUE)
+n_states <- nrow(states)
+n_records <- prettyNum(nrow(austin), big.mark = ",")
+n_adopted <- prettyNum(sum(str_starts(austin$`Outcome Status`, "Adopted"), na.rm = TRUE), big.mark = ",")
+```
+
+::: {.p-4 .mb-4 .bg-light .rounded-3 .border}
+### Every number here represents a pet waiting for a home.
+This project combines **2025 national state-by-state shelter data** with **individual shelter records from Austin, TX** to show where the U.S. stands on no-kill benchmarks and which pets are adopted—or returned—most often.
+:::
+
+## By the Numbers
+
+::: {.grid}
+::: {.g-col-12 .g-col-md-4}
+::: {.card .h-100 .text-center .p-3}
+### `r n_nokill` of `r n_states`
+**States & D.C. at No-Kill (2025)**
+
+Reached the 90% statewide lifesaving benchmark.
+:::
+:::
+
+::: {.g-col-12 .g-col-md-4}
+::: {.card .h-100 .text-center .p-3}
+### `r n_records`
+**Austin Shelter Records**
+
+Individual animal outcomes analyzed since May 2025.
+:::
+:::
+
+::: {.g-col-12 .g-col-md-4}
+::: {.card .h-100 .text-center .p-3}
+### `r n_adopted`
+**Austin Adoptions**
+
+Pets placed into adoptive homes in the Austin dataset.
+:::
+:::
+:::
+
+## Explore the Data
+
+::: {.grid}
+::: {.g-col-12 .g-col-md-6}
+::: {.card .h-100 .p-3}
+#### 1. State-by-State Lifesaving Map
+See how close each U.S. state is to the 90% no-kill goal in 2025, and click any state for its full statistics.
+
+[Open States Map](states.qmd){.btn .btn-primary .mt-auto}
+:::
+:::
+
+::: {.g-col-12 .g-col-md-6}
+::: {.card .h-100 .p-3}
+#### 2. Austin Breeds & Outcomes
+Compare the top adopted, reclaimed, and returned-after-adoption breeds using interactive charts.
+
+[Open Breeds & Outcomes](breeds.qmd){.btn .btn-primary .mt-auto}
+:::
+:::
+:::

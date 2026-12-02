@@ -1,0 +1,104 @@
+---
+title: "Most Adopted & Returned Pets (Austin, TX)"
+---
+
+Using individual shelter records from the [Austin Animal Center Outcomes](https://data.austintexas.gov/Health-and-Community-Services/Austin-Animal-Center-Outcomes/gsvs-ypi7/about_data) dataset (May 2025–present), we can see which species and breeds are adopted and returned most often.
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+library(tidyverse)
+library(plotly)
+
+outcomes <- read_csv("data/austin-outcomes.csv", show_col_types = FALSE) |>
+  mutate(
+    outcome_dt = mdy_hms(`Outcome Date`),
+    intake_dt = mdy_hms(`Intake Date`)
+  )
+
+# Shared helper to build an interactive top-10 horizontal bar chart
+plot_top_breeds <- function(df, chart_title, bar_color) {
+  top10 <- df |>
+    filter(!is.na(`Primary Breed`)) |>
+    mutate(label = paste0(`Primary Breed`, " (", Type, ")")) |>
+    count(label, sort = TRUE) |>
+    slice_head(n = 10) |>
+    mutate(label = fct_reorder(label, n))
+
+  p <- ggplot(top10, aes(x = label, y = n, text = paste0(label, ": ", n))) +
+    geom_col(fill = bar_color) +
+    coord_flip() +
+    labs(title = chart_title, x = NULL, y = "Count") +
+    theme_minimal()
+
+  ggplotly(p, tooltip = "text")
+}
+```
+
+## Most Adopted Pets
+
+Includes all adoption outcomes (`Adopted`, `Adopted Altered`, and offsite adoptions).
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+outcomes |>
+  filter(str_starts(`Outcome Status`, "Adopted")) |>
+  plot_top_breeds("Top 10 Adopted Breeds", "#2b8cbe")
+```
+
+## Returned to Owner (Reclaimed)
+
+These are **lost pets** brought to the shelter and reunited with their original owners (`Reclaimed`, `Redemption (Offsite)`, `Returned To Owner`).
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+outcomes |>
+  filter(`Outcome Status` %in% c("Reclaimed", "Redemption (Offsite)", "Returned To Owner")) |>
+  plot_top_breeds("Top 10 Reclaimed / Returned-to-Owner Breeds", "#31a354")
+```
+
+## Returned After Adoption
+
+These are pets whose `Animal ID` shows an **adoption** followed by a **later shelter intake** (`Intake Date` after the previous adoption's `Outcome Date`).
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+outcomes |>
+  arrange(`Animal ID`, outcome_dt) |>
+  group_by(`Animal ID`) |>
+  mutate(
+    prev_adopted = lag(str_starts(`Outcome Status`, "Adopted"), default = FALSE),
+    prev_outcome_dt = lag(outcome_dt)
+  ) |>
+  ungroup() |>
+  filter(prev_adopted, intake_dt > prev_outcome_dt) |>
+  plot_top_breeds("Top 10 Breeds Returned After Adoption", "#e6550d")
+```
+
+## Small & Exotic Pets
+
+Beyond dogs and cats, Austin's dataset also tracks adoptions of **rabbits** (53), **rodents** (21, including mice and hamsters), **birds** (16), **reptiles** (14), **guinea pigs** (13), **fowl** (6), **fish/crabs** (4), **ferrets** (3), **goats** (1), and **insects/arachnids** (1).
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+outcomes |>
+  filter(
+    !Type %in% c("Cat", "Dog", "Kitten", "Puppy"),
+    str_starts(`Outcome Status`, "Adopted")
+  ) |>
+  plot_top_breeds("Top 10 Adopted Small & Exotic Pets", "#756bb1")
+```

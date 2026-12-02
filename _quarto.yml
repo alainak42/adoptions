@@ -4,13 +4,24 @@ project:
 website:
   title: "Pet Adoptions"
   navbar:
+    background: primary
     left:
       - href: index.qmd
         text: Home
       - href: states.qmd
         text: States Map
+      - href: breeds.qmd
+        text: Breeds & Outcomes
+      - href: trends.qmd
+        text: Trends (2013–2026)
+  page-footer:
+    left: "Pet Adoptions"
+    right: "Data: Best Friends Animal Society (2025) & Austin Animal Center"
 
 format:
   html:
-    theme: cosmo
+    theme: flatly
+    css: styles.css
     toc: true
+    smooth-scroll: true
+    link-external-newwindow: true
