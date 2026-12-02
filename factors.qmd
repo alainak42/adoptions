@@ -1,0 +1,290 @@
+---
+title: "What Drives Adoptions? (Austin, TX)"
+toc: false
+---
+
+Using over **194,000 shelter records (2013–2026)** plus recent **days-in-shelter** tracking (May 2025–present), we can test which factors affect a pet's chance of adoption and how long they wait.
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+library(tidyverse)
+library(plotly)
+
+age_levels <- c("Under 1 yr", "1–2 yrs", "3–6 yrs", "7+ yrs (Senior)")
+
+# Load both datasets and standardize dates, species, coat color, and age groups
+old_outcomes <- read_csv("data/austin-outcomes-2013-2025.csv", show_col_types = FALSE) |>
+  transmute(
+    date = as.Date(DateTime),
+    year = year(date),
+    month = month(date, label = TRUE),
+    dob = as.Date(`Date of Birth`),
+    animal_group = case_when(
+      `Animal Type` == "Dog" ~ "Dog",
+      `Animal Type` == "Cat" ~ "Cat",
+      TRUE ~ "Other"
+    ),
+    adopted = coalesce(`Outcome Type` == "Adoption", FALSE),
+    primary_color = str_trim(str_split_i(Color, "/", 1))
+  ) |>
+  filter(date < as.Date("2025-05-05"))
+
+new_outcomes <- read_csv("data/austin-outcomes.csv", show_col_types = FALSE) |>
+  transmute(
+    date = as.Date(mdy_hms(`Outcome Date`)),
+    year = year(date),
+    month = month(date, label = TRUE),
+    dob = as.Date(mdy_hms(`Date of Birth`)),
+    animal_group = case_when(
+      Type %in% c("Dog", "Puppy") ~ "Dog",
+      Type %in% c("Cat", "Kitten") ~ "Cat",
+      TRUE ~ "Other"
+    ),
+    adopted = coalesce(str_starts(`Outcome Status`, "Adopted"), FALSE),
+    primary_color = `Primary Color`,
+    days_in_shelter = `Days in Shelter`
+  ) |>
+  filter(date >= as.Date("2025-05-05"))
+
+all_combined <- bind_rows(old_outcomes, new_outcomes) |>
+  filter(animal_group %in% c("Dog", "Cat"))
+
+all_dogs_cats <- all_combined |>
+  mutate(age_yrs = as.numeric(date - dob) / 365.25) |>
+  filter(!is.na(age_yrs), age_yrs >= 0, age_yrs <= 25) |>
+  mutate(
+    age_group = factor(
+      case_when(
+        age_yrs < 1 ~ "Under 1 yr",
+        age_yrs < 3 ~ "1–2 yrs",
+        age_yrs < 7 ~ "3–6 yrs",
+        TRUE ~ "7+ yrs (Senior)"
+      ),
+      levels = age_levels
+    )
+  )
+
+# Shared helper to apply the site's clean plotly theme
+style_plotly <- function(p) {
+  ggplotly(p, tooltip = "text") |>
+    layout(
+      title = list(font = list(color = "#1f4e78")),
+      font = list(color = "#3b281c"),
+      paper_bgcolor = "rgba(0,0,0,0)",
+      plot_bgcolor = "rgba(0,0,0,0)"
+    ) |>
+    config(displayModeBar = FALSE)
+}
+```
+
+::: {.card .p-4 .mt-3}
+::: {.panel-tabset}
+
+## Age & Adoption Rate
+
+Across 13 years of Austin outcomes, **age matters much more for dogs than for cats**: adoption rates drop from **61.4%** for puppies under 1 year old down to **30.5%** for senior dogs (7+ years), while adult cats stay steadier around **40%–45%**.
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+age_rates <- all_dogs_cats |>
+  group_by(age_group, animal_group) |>
+  summarize(
+    n = n(),
+    adopt_rate = mean(adopted),
+    .groups = "drop"
+  )
+
+p_age <- ggplot(
+  age_rates,
+  aes(
+    x = age_group,
+    y = adopt_rate,
+    fill = animal_group,
+    text = paste0(
+      animal_group, " (", age_group, "): ",
+      scales::percent(adopt_rate, accuracy = 0.1),
+      "<br>Records: ", scales::comma(n)
+    )
+  )
+) +
+  geom_col(position = "dodge") +
+  scale_fill_manual(values = c("Cat" = "#1f4e78", "Dog" = "#d96b27")) +
+  scale_y_continuous(labels = scales::percent, limits = c(0, 0.72)) +
+  labs(
+    title = "Share of Shelter Outcomes Ending in Adoption by Age (2013–2026)",
+    x = "Age at Outcome",
+    y = "Adoption Rate",
+    fill = NULL
+  ) +
+  theme_minimal()
+
+style_plotly(p_age)
+```
+
+## Days in Shelter
+
+Using `Days in Shelter` from the May 2025–present dataset, adopted **puppies wait a median of 17 days**—less than half as long as **adult dogs (37–38 days)**. Kittens actually wait slightly longer (**23 days**) than adult cats (**15–18 days**), likely because tiny kittens spend time growing before adoption.
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+wait_summary <- new_outcomes |>
+  mutate(age_yrs = as.numeric(date - dob) / 365.25) |>
+  filter(
+    animal_group %in% c("Dog", "Cat"),
+    adopted,
+    !is.na(days_in_shelter),
+    days_in_shelter >= 0,
+    !is.na(age_yrs),
+    age_yrs >= 0,
+    age_yrs <= 25
+  ) |>
+  mutate(
+    age_group = factor(
+      case_when(
+        age_yrs < 1 ~ "Under 1 yr",
+        age_yrs < 3 ~ "1–2 yrs",
+        age_yrs < 7 ~ "3–6 yrs",
+        TRUE ~ "7+ yrs (Senior)"
+      ),
+      levels = age_levels
+    )
+  ) |>
+  group_by(age_group, animal_group) |>
+  summarize(
+    n = n(),
+    median_days = median(days_in_shelter),
+    mean_days = round(mean(days_in_shelter), 1),
+    .groups = "drop"
+  )
+
+p_wait <- ggplot(
+  wait_summary,
+  aes(
+    x = age_group,
+    y = median_days,
+    fill = animal_group,
+    text = paste0(
+      animal_group, " (", age_group, ")<br>",
+      "Median wait: ", median_days, " days<br>",
+      "Mean wait: ", mean_days, " days<br>",
+      "Adopted pets: ", scales::comma(n)
+    )
+  )
+) +
+  geom_col(position = "dodge") +
+  scale_fill_manual(values = c("Cat" = "#1f4e78", "Dog" = "#d96b27")) +
+  labs(
+    title = "Median Days in Shelter Before Adoption by Age (May 2025–Present)",
+    x = "Age at Adoption",
+    y = "Median Days in Shelter",
+    fill = NULL
+  ) +
+  theme_minimal()
+
+style_plotly(p_wait)
+```
+
+## Coat Color
+
+People often talk about **"black dog / black cat syndrome"**—the idea that dark-colored pets get overlooked in shelters. In Austin's 13-year dataset, the myth **does not hold for dogs** (**52.5%** adoption rate for black dogs vs. **47.2%** for white dogs), while black cats are adopted slightly less often (**49.8%**) than tabby or blue cats (**52%–56%**).
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+color_rates <- all_combined |>
+  filter(!is.na(primary_color)) |>
+  group_by(animal_group) |>
+  mutate(color_top = fct_lump_n(primary_color, n = 6)) |>
+  filter(color_top != "Other") |>
+  group_by(animal_group, color_top) |>
+  summarize(
+    n = n(),
+    adopt_rate = mean(adopted),
+    .groups = "drop"
+  ) |>
+  mutate(color_label = fct_reorder(paste0(color_top, " (", animal_group, ")"), adopt_rate))
+
+p_color <- ggplot(
+  color_rates,
+  aes(
+    x = color_label,
+    y = adopt_rate,
+    fill = animal_group,
+    text = paste0(
+      color_top, " ", animal_group, ": ",
+      scales::percent(adopt_rate, accuracy = 0.1),
+      "<br>Records: ", scales::comma(n)
+    )
+  )
+) +
+  geom_col() +
+  coord_flip() +
+  scale_fill_manual(values = c("Cat" = "#1f4e78", "Dog" = "#d96b27")) +
+  scale_y_continuous(labels = scales::percent, limits = c(0, 0.65)) +
+  labs(
+    title = "Adoption Rate for Top 6 Coat Colors by Species (2013–2026)",
+    x = NULL,
+    y = "Adoption Rate",
+    fill = NULL
+  ) +
+  theme_minimal()
+
+style_plotly(p_color)
+```
+
+## Seasons
+
+Using full calendar years (**2014–2025**), **cat adoptions surge more than 3× in summer**—climbing from an average of **123/month in April** to **425/month in July** during "kitten season"—while **dog adoptions stay steady** around 280–370 per month year-round.
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+monthly_avg <- all_combined |>
+  filter(year >= 2014, year <= 2025, adopted) |>
+  count(year, month, animal_group) |>
+  group_by(month, animal_group) |>
+  summarize(avg_adoptions = mean(n), .groups = "drop")
+
+p_season <- ggplot(
+  monthly_avg,
+  aes(
+    x = month,
+    y = avg_adoptions,
+    color = animal_group,
+    group = animal_group,
+    text = paste0(
+      animal_group, " — ", month, ": ",
+      round(avg_adoptions), " avg adoptions/month"
+    )
+  )
+) +
+  geom_line(linewidth = 1.1) +
+  geom_point(size = 2.4) +
+  scale_color_manual(values = c("Cat" = "#1f4e78", "Dog" = "#d96b27")) +
+  scale_y_continuous(labels = scales::comma, limits = c(0, 480)) +
+  labs(
+    title = "Average Monthly Adoptions by Season (2014–2025)",
+    x = "Month",
+    y = "Average Monthly Adoptions",
+    color = NULL
+  ) +
+  theme_minimal()
+
+style_plotly(p_season)
+```
+
+:::
+:::
