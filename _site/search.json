@@ -1,0 +1,16 @@
+[
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Pet Adoptions",
+    "section": "",
+    "text": "Welcome to our project exploring pet adoptions."
+  },
+  {
+    "objectID": "states.html",
+    "href": "states.html",
+    "title": "State-by-State Shelter Data (2025)",
+    "section": "",
+    "text": "Explore how close each U.S. state is to the 90% no-kill benchmark using 2025 data based on Best Friends Animal Society (Figshare dataset). Hover for a quick summary, or click any state to view its full statistics below the map.\n\n\n\n\n\n\n\nClick any state on the map above to see its full 2025 statistics."
+  }
+]

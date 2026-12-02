@@ -1,0 +1,97 @@
+---
+title: "State-by-State Shelter Data (2025)"
+---
+
+Explore how close each U.S. state is to the 90% no-kill benchmark using 2025 data based on Best Friends Animal Society ([Figshare dataset](https://figshare.com/articles/dataset/ShelterLifesavingbyState_2025/35082583)). Hover for a quick summary, or **click any state** to view its full statistics below the map.
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+library(tidyverse)
+library(plotly)
+library(htmlwidgets)
+
+# Match full state names to 2-letter postal codes needed by plotly's USA map
+state_lookup <- tibble(
+  State = c(state.name, "District of Columbia"),
+  code = c(state.abb, "DC")
+)
+
+lifesaving <- read_csv("data/shelter-lifesaving-by-state-2025.csv") |>
+  left_join(state_lookup, by = "State") |>
+  mutate(
+    hover_text = paste0(
+      "<b>", State, "</b><br>",
+      "Rank: #", `Rank (closest to no-kill first)`, " of 51<br>",
+      "Additional pets to save: ", `Additional Pets to Save to Reach No-Kill (dogs + cats)`, "<br>",
+      "<i>Click state for full details</i>"
+    )
+  )
+
+# Build the interactive map and attach a browser click listener with onRender()
+map_widget <- plot_geo(lifesaving, locationmode = "USA-states") |>
+  add_trace(
+    z = ~`Gap Value Used for Ranking`,
+    locations = ~code,
+    text = ~hover_text,
+    hoverinfo = "text",
+    colorscale = "YlOrRd",
+    colorbar = list(title = "Pets to Save<br>(No-Kill Gap)")
+  ) |>
+  layout(
+    title = "2025 Additional Pets Needed to Reach No-Kill by State",
+    geo = list(
+      scope = "usa",
+      projection = list(type = "albers usa"),
+      showlakes = TRUE,
+      lakecolor = toRGB("white")
+    )
+  )
+
+# When a state is clicked, match its 2-letter code and fill the #state-details box
+onRender(
+  map_widget,
+  "
+  function(el, x, data) {
+    var byCode = {};
+    data.forEach(function(row) {
+      byCode[row.code] = row;
+    });
+
+    el.on('plotly_click', function(eventData) {
+      if (!eventData || !eventData.points || !eventData.points.length) return;
+      var code = eventData.points[0].location;
+      var row = byCode[code];
+      if (!row) return;
+
+      var esc = function(v) {
+        return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      };
+      var boundNote = row['Gap Is an Upper Bound (<50 published as <50)'] === 'yes'
+        ? ' (upper bound)'
+        : '';
+      var sourceNote = row['Save Rate Source']
+        ? ' <span class=\"text-muted\">(' + esc(row['Save Rate Source']) + ')</span>'
+        : '';
+
+      var box = document.getElementById('state-details');
+      box.innerHTML =
+        '<h4 class=\"mb-3\">' + esc(row['State']) + ' — Rank #' + esc(row['Rank (closest to no-kill first)']) + ' of 51</h4>' +
+        '<ul class=\"mb-0\">' +
+        '<li><strong>No-kill statewide in 2025:</strong> ' + esc(row['No-Kill Statewide in 2025']) + '</li>' +
+        '<li><strong>Additional pets to save (dogs + cats):</strong> ' + esc(row['Additional Pets to Save to Reach No-Kill (dogs + cats)']) + boundNote + '</li>' +
+        '<li><strong>Share of U.S. no-kill gap:</strong> ' + esc(row['Share of U.S. Gap (%)']) + '%</li>' +
+        '<li><strong>Published 2025 save rate:</strong> ' + esc(row['Save Rate 2025 (only where Best Friends published it)']) + sourceNote + '</li>' +
+        '</ul>';
+    });
+  }
+  ",
+  data = lifesaving
+)
+```
+
+::: {#state-details .card .p-3 .mt-3}
+Click any state on the map above to see its full 2025 statistics.
+:::

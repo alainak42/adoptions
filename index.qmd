@@ -1,0 +1,5 @@
+---
+title: "Pet Adoptions"
+---
+
+Welcome to our project exploring pet adoptions.

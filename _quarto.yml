@@ -1,0 +1,16 @@
+project:
+  type: website
+
+website:
+  title: "Pet Adoptions"
+  navbar:
+    left:
+      - href: index.qmd
+        text: Home
+      - href: states.qmd
+        text: States Map
+
+format:
+  html:
+    theme: cosmo
+    toc: true
