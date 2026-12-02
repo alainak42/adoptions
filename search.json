@@ -1,0 +1,72 @@
+[
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Pet Adoptions",
+    "section": "",
+    "text": "U.S. & Austin Shelter Data\n\n\nThis project combines 2025 national state-by-state shelter data with individual shelter records from Austin, TX to show where the U.S. stands on no-kill benchmarks and which pets are adopted—or returned—most often."
+  },
+  {
+    "objectID": "index.html#by-the-numbers",
+    "href": "index.html#by-the-numbers",
+    "title": "Pet Adoptions",
+    "section": "By the Numbers",
+    "text": "By the Numbers\n\n\n\n4 of 51\nStates & D.C. at No-Kill (2025)\nReached the 90% statewide lifesaving benchmark.\n\n\n\n\n20,435\nAustin Shelter Records\nIndividual animal outcomes analyzed since May 2025.\n\n\n\n\n10,323\nAustin Adoptions\nPets placed into adoptive homes in the Austin dataset."
+  },
+  {
+    "objectID": "index.html#austin-shelter-snapshot",
+    "href": "index.html#austin-shelter-snapshot",
+    "title": "Pet Adoptions",
+    "section": "Austin Shelter Snapshot",
+    "text": "Austin Shelter Snapshot\nMost pets in the recent Austin dataset are either adopted or transferred to partner organizations, while smaller shares are reclaimed by owners or have other outcomes."
+  },
+  {
+    "objectID": "index.html#explore-the-data",
+    "href": "index.html#explore-the-data",
+    "title": "Pet Adoptions",
+    "section": "Explore the Data",
+    "text": "Explore the Data\n\n\n\n1. State-by-State Lifesaving Map\nSee how close each U.S. state is to the 90% no-kill goal in 2025, and click any state for its full statistics.\nOpen States Map\n\n\n\n\n2. Austin Breeds & Outcomes\nCompare the top adopted, reclaimed, and returned-after-adoption breeds using interactive charts.\nOpen Breeds & Outcomes\n\n\n\n\n3. Adoption Trends (2013–2026)\nTrack how annual Austin adoptions, returns to owner, and species mix changed over 13 years.\nOpen Trends"
+  },
+  {
+    "objectID": "factors.html",
+    "href": "factors.html",
+    "title": "What Drives Adoptions? (Austin, TX)",
+    "section": "",
+    "text": "Using over 194,000 shelter records (2013–2026) plus recent days-in-shelter tracking (May 2025–present), we can test which factors affect a pet’s chance of adoption and how long they wait.\n\n\nAge & Adoption RateDays in ShelterCoat ColorSeasons\n\n\nAcross 13 years of Austin outcomes, age matters much more for dogs than for cats: adoption rates drop from 61.4% for puppies under 1 year old down to 30.5% for senior dogs (7+ years), while adult cats stay steadier around 40%–45%.\n\n\n\n\n\n\n\n\nUsing Days in Shelter from the May 2025–present dataset, adopted puppies wait a median of 17 days—less than half as long as adult dogs (37–38 days). Kittens actually wait slightly longer (23 days) than adult cats (15–18 days), likely because tiny kittens spend time growing before adoption.\n\n\n\n\n\n\n\n\nPeople often talk about “black dog / black cat syndrome”—the idea that dark-colored pets get overlooked in shelters. In Austin’s 13-year dataset, the myth does not hold for dogs (52.5% adoption rate for black dogs vs. 47.2% for white dogs), while black cats are adopted slightly less often (49.8%) than tabby or blue cats (52%–56%).\n\n\n\n\n\n\n\n\nUsing full calendar years (2014–2025), cat adoptions surge more than 3× in summer—climbing from an average of 123/month in April to 425/month in July during “kitten season”—while dog adoptions stay steady around 280–370 per month year-round."
+  },
+  {
+    "objectID": "breeds.html",
+    "href": "breeds.html",
+    "title": "Most Adopted & Returned Pets (Austin, TX)",
+    "section": "",
+    "text": "Using individual shelter records from the Austin Animal Center Outcomes dataset (May 2025–present), we can see which species and breeds are adopted and returned most often.\n\n\nMost AdoptedReclaimedReturned After AdoptionSmall & Exotic Pets\n\n\nIncludes all adoption outcomes (Adopted, Adopted Altered, and offsite adoptions).\n\n\n\n\n\n\n\n\nThese are lost pets brought to the shelter and reunited with their original owners (Reclaimed, Redemption (Offsite), Returned To Owner).\n\n\n\n\n\n\n\n\nThese are pets whose Animal ID shows an adoption followed by a later shelter intake (Intake Date after the previous adoption’s Outcome Date).\n\n\n\n\n\n\n\n\nBeyond dogs and cats, Austin’s dataset also tracks adoptions of rabbits (53), rodents (21, including mice and hamsters), birds (16), reptiles (14), guinea pigs (13), fowl (6), fish/crabs (4), ferrets (3), goats (1), and insects/arachnids (1)."
+  },
+  {
+    "objectID": "trends.html",
+    "href": "trends.html",
+    "title": "Adoption & Return Trends (2013–2026)",
+    "section": "",
+    "text": "Combining the historical 2013–2025 Austin Animal Center Outcomes dataset with the current 2025–2026 dataset gives us over 194,000 shelter outcomes across 13 years.\n(Note: Full-year charts start in 2014 because 2013 only includes October–December; 2026 includes data through early December 2026.)"
+  },
+  {
+    "objectID": "trends.html#adoptions-vs.-returns-to-owner-by-year",
+    "href": "trends.html#adoptions-vs.-returns-to-owner-by-year",
+    "title": "Adoption & Return Trends (2013–2026)",
+    "section": "Adoptions vs. Returns to Owner by Year",
+    "text": "Adoptions vs. Returns to Owner by Year"
+  },
+  {
+    "objectID": "trends.html#adoptions-by-animal-type-over-time",
+    "href": "trends.html#adoptions-by-animal-type-over-time",
+    "title": "Adoption & Return Trends (2013–2026)",
+    "section": "Adoptions by Animal Type Over Time",
+    "text": "Adoptions by Animal Type Over Time"
+  },
+  {
+    "objectID": "states.html",
+    "href": "states.html",
+    "title": "State-by-State Shelter Data (2025)",
+    "section": "",
+    "text": "Explore how close each U.S. state is to the 90% no-kill benchmark using 2025 data based on Best Friends Animal Society (Figshare dataset). Hover for a quick summary, or click any state to view its full statistics below the map.\n\n\n\n\n\n\n\nClick any state on the map above to see its full 2025 statistics."
+  }
+]

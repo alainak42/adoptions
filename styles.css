@@ -1,0 +1,125 @@
+/* Clean modern palette built around forest green, slate blue, and warm cream */
+
+body {
+  background: linear-gradient(180deg, #f6f1e7 0%, #ffffff 360px);
+  color: #3b281c;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.6;
+}
+
+h1, h2, h3, h4 {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #1f4e78;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+a {
+  color: #1f4e78;
+}
+
+a:hover {
+  color: #8b261d;
+}
+
+/* Deep forest green navbar with warm gold trim */
+.navbar {
+  background: linear-gradient(180deg, #2d5a36 0%, #1d3f24 100%) !important;
+  border-bottom: 3px solid #d9a426;
+  box-shadow: 0 3px 10px rgba(30, 20, 12, 0.18);
+}
+
+.navbar-brand,
+.navbar-nav .nav-link {
+  color: #fdf8ee !important;
+  font-weight: 600;
+}
+
+.navbar-nav .nav-link:hover,
+.navbar-nav .nav-link.active {
+  color: #f4c95d !important;
+}
+
+/* Bold hero banner so the top of the home page anchors the design */
+.hero-banner {
+  background: linear-gradient(135deg, #1b3b22 0%, #2b5a34 55%, #1f4e78 100%);
+  color: #fdfaf3;
+  border-bottom: 4px solid #d9a426;
+  box-shadow: 0 10px 28px rgba(27, 59, 34, 0.22);
+}
+
+.hero-banner h3 {
+  color: #ffffff;
+  font-size: 1.7rem;
+  margin-bottom: 0.6rem;
+}
+
+.hero-kicker {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #f4c95d;
+  margin-bottom: 0.35rem;
+}
+
+/* Cards with subtle border, crisp shadow, and smooth hover lift */
+.card {
+  background: #ffffff;
+  border: 1px solid rgba(59, 40, 28, 0.12);
+  border-top: 4px solid #1f4e78;
+  border-radius: 14px;
+  box-shadow: 0 4px 14px rgba(59, 40, 28, 0.08);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.grid .card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 24px rgba(59, 40, 28, 0.14);
+}
+
+/* Oversized headline numbers inside stat cards */
+.stat-number {
+  font-size: 2.35rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: #d96b27;
+  margin-bottom: 0.45rem;
+}
+
+/* Burnt orange buttons with subtle lift */
+.btn-primary {
+  background: linear-gradient(180deg, #d96b27 0%, #b84a14 100%);
+  border: 1px solid #9e3d0f;
+  border-radius: 999px;
+  color: #ffffff;
+  font-weight: 600;
+  padding: 0.5rem 1.15rem;
+  box-shadow: 0 3px 8px rgba(184, 74, 20, 0.25);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.btn-primary:hover {
+  background: linear-gradient(180deg, #b84a14 0%, #8b261d 100%);
+  border-color: #6e1c14;
+  color: #fffaf0;
+  transform: translateY(-1px);
+}
+
+/* Clean tab styling inside Quarto panel-tabsets */
+.panel-tabset .nav-tabs .nav-link {
+  color: #3b281c;
+  font-weight: 600;
+  border-radius: 8px 8px 0 0;
+}
+
+.panel-tabset .nav-tabs .nav-link.active {
+  color: #1f4e78;
+  border-top: 3px solid #d96b27;
+}
+
+.nav-footer {
+  background-color: #f3ecde;
+  border-top: 2px solid #d7c7ad;
+  color: #3b281c;
+}
