@@ -10,6 +10,7 @@ toc: false
 #| warning: false
 
 library(tidyverse)
+library(plotly)
 
 # Load both datasets to compute live headline numbers for the home page
 states <- read_csv("data/shelter-lifesaving-by-state-2025.csv", show_col_types = FALSE)
@@ -21,17 +22,28 @@ n_records <- prettyNum(nrow(austin), big.mark = ",")
 n_adopted <- prettyNum(sum(str_starts(austin$`Outcome Status`, "Adopted"), na.rm = TRUE), big.mark = ",")
 ```
 
-::: {.p-4 .mb-4 .bg-light .rounded-3 .border}
+::: {.hero-banner .p-4 .p-md-5 .mb-4 .rounded-4}
+::: {.grid .align-items-center}
+::: {.g-col-12 .g-col-md-7}
+[U.S. & Austin Shelter Data]{.hero-kicker}
+
 ### Every number here represents a pet waiting for a home.
 This project combines **2025 national state-by-state shelter data** with **individual shelter records from Austin, TX** to show where the U.S. stands on no-kill benchmarks and which pets are adopted—or returned—most often.
+:::
+
+::: {.g-col-12 .g-col-md-5}
+![](images/hero-pets.jpg){.img-fluid .rounded-3 .shadow-sm fig-alt="Illustration of a rescue dog and cat sitting side by side"}
+:::
+:::
 :::
 
 ## By the Numbers
 
 ::: {.grid}
 ::: {.g-col-12 .g-col-md-4}
-::: {.card .h-100 .text-center .p-3}
-### `r n_nokill` of `r n_states`
+::: {.card .h-100 .text-center .p-4}
+[`r n_nokill` of `r n_states`]{.stat-number}
+
 **States & D.C. at No-Kill (2025)**
 
 Reached the 90% statewide lifesaving benchmark.
@@ -39,8 +51,9 @@ Reached the 90% statewide lifesaving benchmark.
 :::
 
 ::: {.g-col-12 .g-col-md-4}
-::: {.card .h-100 .text-center .p-3}
-### `r n_records`
+::: {.card .h-100 .text-center .p-4}
+[`r n_records`]{.stat-number}
+
 **Austin Shelter Records**
 
 Individual animal outcomes analyzed since May 2025.
@@ -48,8 +61,9 @@ Individual animal outcomes analyzed since May 2025.
 :::
 
 ::: {.g-col-12 .g-col-md-4}
-::: {.card .h-100 .text-center .p-3}
-### `r n_adopted`
+::: {.card .h-100 .text-center .p-4}
+[`r n_adopted`]{.stat-number}
+
 **Austin Adoptions**
 
 Pets placed into adoptive homes in the Austin dataset.
@@ -57,11 +71,75 @@ Pets placed into adoptive homes in the Austin dataset.
 :::
 :::
 
+## Austin Shelter Snapshot
+
+Most pets in the recent Austin dataset are either **adopted** or **transferred to partner organizations**, while smaller shares are reclaimed by owners or have other outcomes.
+
+::: {.card .p-3 .mb-4}
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+outcome_summary <- austin |>
+  mutate(
+    outcome_group = case_when(
+      str_starts(`Outcome Status`, "Adopted") ~ "Adopted",
+      `Outcome Status` == "Transfer Out" ~ "Transferred Out",
+      `Outcome Status` %in% c("Reclaimed", "Redemption (Offsite)", "Returned To Owner") ~ "Returned to Owner",
+      `Outcome Status` %in% c("Euthanized", "Euthanasia - RTO") ~ "Euthanized",
+      TRUE ~ "Other"
+    )
+  ) |>
+  count(outcome_group) |>
+  mutate(
+    pct = n / sum(n),
+    outcome_group = fct_reorder(outcome_group, n)
+  )
+
+outcome_colors <- c(
+  "Adopted" = "#1f4e78",
+  "Transferred Out" = "#356840",
+  "Returned to Owner" = "#d9a426",
+  "Euthanized" = "#8b261d",
+  "Other" = "#8c6239"
+)
+
+p <- ggplot(
+  outcome_summary,
+  aes(
+    x = outcome_group,
+    y = n,
+    fill = outcome_group,
+    text = paste0(outcome_group, ": ", scales::comma(n), " (", scales::percent(pct, accuracy = 0.1), ")")
+  )
+) +
+  geom_col(show.legend = FALSE) +
+  coord_flip() +
+  scale_fill_manual(values = outcome_colors) +
+  scale_y_continuous(labels = scales::comma) +
+  labs(title = "Austin Shelter Outcomes (May 2025–Present)", x = NULL, y = "Number of Pets") +
+  theme_minimal() +
+  theme(legend.position = "none")
+
+# Style the interactive chart to blend cleanly into the card
+ggplotly(p, tooltip = "text") |>
+  layout(
+    title = list(font = list(color = "#1f4e78")),
+    font = list(color = "#3b281c"),
+    paper_bgcolor = "rgba(0,0,0,0)",
+    plot_bgcolor = "rgba(0,0,0,0)",
+    showlegend = FALSE
+  ) |>
+  config(displayModeBar = FALSE)
+```
+:::
+
 ## Explore the Data
 
 ::: {.grid}
-::: {.g-col-12 .g-col-md-6}
-::: {.card .h-100 .p-3}
+::: {.g-col-12 .g-col-md-4}
+::: {.card .h-100 .p-4}
 #### 1. State-by-State Lifesaving Map
 See how close each U.S. state is to the 90% no-kill goal in 2025, and click any state for its full statistics.
 
@@ -69,12 +147,21 @@ See how close each U.S. state is to the 90% no-kill goal in 2025, and click any 
 :::
 :::
 
-::: {.g-col-12 .g-col-md-6}
-::: {.card .h-100 .p-3}
+::: {.g-col-12 .g-col-md-4}
+::: {.card .h-100 .p-4}
 #### 2. Austin Breeds & Outcomes
 Compare the top adopted, reclaimed, and returned-after-adoption breeds using interactive charts.
 
 [Open Breeds & Outcomes](breeds.qmd){.btn .btn-primary .mt-auto}
+:::
+:::
+
+::: {.g-col-12 .g-col-md-4}
+::: {.card .h-100 .p-4}
+#### 3. Adoption Trends (2013–2026)
+Track how annual Austin adoptions, returns to owner, and species mix changed over 13 years.
+
+[Open Trends](trends.qmd){.btn .btn-primary .mt-auto}
 :::
 :::
 :::

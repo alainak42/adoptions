@@ -1,5 +1,6 @@
 ---
 title: "Most Adopted & Returned Pets (Austin, TX)"
+toc: false
 ---
 
 Using individual shelter records from the [Austin Animal Center Outcomes](https://data.austintexas.gov/Health-and-Community-Services/Austin-Animal-Center-Outcomes/gsvs-ypi7/about_data) dataset (May 2025–present), we can see which species and breeds are adopted and returned most often.
@@ -27,17 +28,29 @@ plot_top_breeds <- function(df, chart_title, bar_color) {
     slice_head(n = 10) |>
     mutate(label = fct_reorder(label, n))
 
-  p <- ggplot(top10, aes(x = label, y = n, text = paste0(label, ": ", n))) +
+  p <- ggplot(top10, aes(x = label, y = n, text = paste0(label, ": ", scales::comma(n)))) +
     geom_col(fill = bar_color) +
     coord_flip() +
+    scale_y_continuous(labels = scales::comma) +
     labs(title = chart_title, x = NULL, y = "Count") +
     theme_minimal()
 
-  ggplotly(p, tooltip = "text")
+  # Match site colors/transparent background and hide the extra Plotly toolbar
+  ggplotly(p, tooltip = "text") |>
+    layout(
+      title = list(font = list(color = "#1f4e78")),
+      font = list(color = "#3b281c"),
+      paper_bgcolor = "rgba(0,0,0,0)",
+      plot_bgcolor = "rgba(0,0,0,0)"
+    ) |>
+    config(displayModeBar = FALSE)
 }
 ```
 
-## Most Adopted Pets
+::: {.card .p-4 .mt-3}
+::: {.panel-tabset}
+
+## Most Adopted
 
 Includes all adoption outcomes (`Adopted`, `Adopted Altered`, and offsite adoptions).
 
@@ -48,10 +61,10 @@ Includes all adoption outcomes (`Adopted`, `Adopted Altered`, and offsite adopti
 
 outcomes |>
   filter(str_starts(`Outcome Status`, "Adopted")) |>
-  plot_top_breeds("Top 10 Adopted Breeds", "#2b8cbe")
+  plot_top_breeds("Top 10 Adopted Breeds", "#1f4e78")
 ```
 
-## Returned to Owner (Reclaimed)
+## Reclaimed
 
 These are **lost pets** brought to the shelter and reunited with their original owners (`Reclaimed`, `Redemption (Offsite)`, `Returned To Owner`).
 
@@ -62,7 +75,7 @@ These are **lost pets** brought to the shelter and reunited with their original 
 
 outcomes |>
   filter(`Outcome Status` %in% c("Reclaimed", "Redemption (Offsite)", "Returned To Owner")) |>
-  plot_top_breeds("Top 10 Reclaimed / Returned-to-Owner Breeds", "#31a354")
+  plot_top_breeds("Top 10 Reclaimed / Returned-to-Owner Breeds", "#356840")
 ```
 
 ## Returned After Adoption
@@ -83,7 +96,7 @@ outcomes |>
   ) |>
   ungroup() |>
   filter(prev_adopted, intake_dt > prev_outcome_dt) |>
-  plot_top_breeds("Top 10 Breeds Returned After Adoption", "#e6550d")
+  plot_top_breeds("Top 10 Breeds Returned After Adoption", "#d96b27")
 ```
 
 ## Small & Exotic Pets
@@ -100,5 +113,8 @@ outcomes |>
     !Type %in% c("Cat", "Dog", "Kitten", "Puppy"),
     str_starts(`Outcome Status`, "Adopted")
   ) |>
-  plot_top_breeds("Top 10 Adopted Small & Exotic Pets", "#756bb1")
+  plot_top_breeds("Top 10 Adopted Small & Exotic Pets", "#8b261d")
 ```
+
+:::
+:::
